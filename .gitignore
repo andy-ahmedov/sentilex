@@ -20,3 +20,6 @@ NRC-*
 .venv-win/
 build/
 dist/
+
+# Local conference materials, inputs and frozen binaries
+/private/

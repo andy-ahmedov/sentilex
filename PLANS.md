@@ -429,3 +429,13 @@ RusEmoLex desktop/integration milestone: startup minimum/unknown maximum and chu
 Final RusEmoLex validation (2026-11-08): final `.venv/bin/python desktop/smoke_emotions.py`, smoke_emotion_fills, offscreen chunk slider/layout and actual threaded GUI passed (including real six-file copies, default/reset, error deletion, isolated obsolete NRC setting, chapter sizes 1/2/3 and dense input). Export then reanalysis were run sequentially and passed; smoke_plot_options passed. After the last runtime change, `GOLDEN_HTTP_MODE=container DOCKER_BUILDKIT=0 make verify` passed: precision on host/container and golden HTTP upload/download identical to baseline. Published host-port reachability is not established by container HTTP mode. Golden baseline and tone runtime/export sources remain unchanged. Final Windows onefile rebuilt from this source on local NTFS, delivered as dist/SentiSoft-RusEmoLex.exe; `tools/smoke_frozen.ps1 -ReportName rusemolex-final` passed with outgoing Python socket connections forbidden, no external dictionary, six emotion outputs, report/cluster/density screenshots and unchanged tone golden after CRLF normalization. Archive inventory confirms original CSV, SHA256, provenance/upstream README and actual build metadata. Source chapter/dense graphs and GUI, plus final Windows screenshots, visually inspected. Local documentation links and diff whitespace checked. Original user files and previous exe preserved; generated sections.txt restored before committing. Runtime is complete; no accuracy claim or external NRC data enters Git. Test settings now live in a temporary isolated directory.
 
 Delivery record: engine/resources/checks committed as 6e8eb36; desktop/UI/packaging/checks as 0a73f5c. Final release SHA256: 6c78a41835a0330a8cbf1d427cdcc8a8bd474e39c4b0e5d94e4fc8ff432d2adb (127814984 bytes). Exact committed dictionary SHA256 verified from Git index. CSV attributes preserve CRLF and validate it as a line ending; upstream README is preserved verbatim. Final docs/screenshots and this execution record form the documentation commit; all three commits are delivered together to origin/main. No user-supplied untracked files or generated result artifacts are included.
+
+## КубГУ 2027 — контрольная версия
+
+Progress: [x] сохранены пять категорий RusEmoLex и проверка чисел для трёх разбиений.
+
+Decision Log: отдельная рабочая копия от ec8576c. Данные и тексты работ остаются локальными.
+
+Surprises & Discoveries: при исключении равных максимумов и пустых фрагментов меняется знаменатель.
+
+Outcomes & Retrospective: [расчёты и порядок проверки](research/kubsu-2027/README.md). Код приложения не изменён.
