@@ -487,3 +487,15 @@ Outcomes & Retrospective: implementation and release validation complete. Origin
 V2 final evidence (2026-11-08): Validation: fail-first v2 profile check then smoke_emotion_profile_v2 and immutable-v1 smoke_emotion_profile passed: 21 added/28 cumulative decisions, unchanged original/retained tags, parent fingerprint, mismatched/missing/duplicate source guards, separate alternatives, no duplicate counts, general prose and invariant denominators. Read-only audit validated pinned ZIP/sense-member SHA256. smoke_emotions/fills, offscreen slider/layout and real threaded GUI passed with v2/v1/raw switching, six saved files, refresh/error deletion, chapter sizes 1/2/3 and dense rendering. Sequential export then reanalysis, plot options and full GOLDEN_HTTP_MODE=container DOCKER_BUILDKIT=0 make verify passed: unchanged tone golden, host/container historical rounding. Container HTTP does not verify published host-port reachability. Windows onefile built on isolated NTFS; all three offline real frozen modes (v2-final/v2-v1/v2-raw) passed, original source and profile hashes verified inside bundle, six outputs and unchanged tone golden after CRLF normalization. Source/Windows screens and plots visually inspected. Original v1 executable remains byte-identical; no user process stopped.
 
 Release: dist/SentiSoft-NRC2022-Literary-v2.exe, 127966422 bytes, SHA256 5d89926f83e7073cf7606681bb200102cc71a2f0458d809a24a548e241582a73. Profile v2 hash 119bc130f86078a77053ddf1add6445cfd956e8ceac685fba0c2a9f95b311f6a. Archive inventory verifies original Russian resource, both JSON profiles, provenance and edition metadata; no sense-level table bundled. README, guide, overview, AGENTS, article, both engine logs, complete v2 decision journal and local release manifest updated. New local Markdown targets/JSON/whitespace checked. Original v1 rules and executable verified unchanged. Staged paths checked to exclude private raw NRC data/README, archives and executables. Implementation/rules/audit/checks committed as 8f57792; companion documentation/screenshots complete the logical source delivery. Generated sections.txt is unchanged after final checks.
+
+## Ломоносов 2027 — контекстная проверка
+
+[План, этапы, условия сравнения и критерии проверки](research/lomonosov-2027/PLAN.md)
+
+Progress: [x] отдельная рабочая копия, сверка исходного NRC и Literary v2, пилотная таблица на 30 примеров. [ ] Две независимые разметки. [ ] Контекстный режим C. [ ] Оценка на контрольных произведениях. [ ] Тезисы.
+
+Surprises & Discoveries: различия в счётчиках A и B сами по себе не измеряют качество.
+
+Decision Log: основное сравнение B и C на одинаковом материале. Пилот исключён из оценки.
+
+Outcomes & Retrospective: базовый выпуск 124462b сохранён. Предстоит согласовать правила разметки и зафиксировать контрольную выборку.

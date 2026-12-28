@@ -142,3 +142,6 @@ For feature work, multi-step refactors, or any task that mentions `PLANS.md`:
 - New Windows file: SentiSoft-NRC2022-Literary-v2.exe; retain older v1/raw executables. tools/smoke_frozen.ps1 tests -Profile literary (default), literary_v1 and raw with distinct -ReportName. SENTILEX_SMOKE_PROFILE supports the same three keys. Package both literary JSON files; never publish original private data/exe.
 
 - `.venv/bin/python tools/audit_nrc_profile.py` reproduces a read-only source-wide audit: 17 grammar candidates, 549 normalized collision groups (not necessarily errors), four comma lists, 28 cumulative changes and three key counts/fingerprints. Optional `--archive <official ZIP>` validates pinned sense evidence and lists selected groups; no corpus argument. Generated audit data stay local.
+
+## Lomonosov 2027
+Read [the study design](research/lomonosov-2027/PLAN.md). Keep private/ and NRC resources local. Verify the starting A/B counts with `python research/lomonosov-2027/verify_baseline.py private/inputs/Oblomov.txt`. Keep future model output in new run directories. Never write into the KubSU worktree.

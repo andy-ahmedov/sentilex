@@ -26,3 +26,6 @@ scripts/data/nrc2022/
 !tools/prepare_nrc2022.py
 
 !tools/audit_nrc_profile.py
+
+# Local conference materials, inputs and frozen binaries
+/private/
