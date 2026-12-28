@@ -147,3 +147,4 @@ For feature work, multi-step refactors, or any task that mentions `PLANS.md`:
 Read [the study design](research/lomonosov-2027/PLAN.md). Keep private/ and NRC resources local. Verify the starting A/B counts with `python research/lomonosov-2027/verify_baseline.py private/inputs/Oblomov.txt`. Keep future model output in new run directories. Never write into the KubSU worktree.
 
 For the isolated [Qwen pilot](research/lomonosov-2027/PILOT.md), use the research environment with openpyxl 3.1.5. Run `python -B -m unittest discover -s research/lomonosov-2027 -v`. Keep raw decisions and workbooks under private/. Score only after independent review.
+Use `compare.py --decisions` with the completed consensus XLSX or JSON and both original forms as shown in PILOT.md. Preserve pre-discussion agreement.

@@ -1,5 +1,6 @@
 """Audit two finished runs. Only score the 30 targets after independent review."""
 import argparse
+from collections import Counter
 import json
 from pathlib import Path
 
@@ -41,12 +42,17 @@ def changes(a, b):
                 actions=sum((a[k] == "Нет") != (b[k] == "Нет") for k in a))
 
 
-def read_form(path, code, rows):
+def prompts(rows):
     expected = {}
     for row in rows:
         left, right, word, label = row["candidates"][row["idx"]]
         text = row["text"]
         expected[row["no"]] = (text[:left] + "【" + word + "】" + text[right:], label)
+    return expected
+
+
+def read_form(path, code, rows):
+    expected = prompts(rows)
     book = openpyxl.load_workbook(path, read_only=True, keep_links=False)
     try:
         sheet = book["Разметка"]
@@ -67,11 +73,43 @@ def read_form(path, code, rows):
         book.close()
 
 
+def read_decisions(path, rows, a, b):
+    if path.suffix.lower() != ".xlsx":
+        return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_pairs)
+    expected = prompts(rows)
+    book = openpyxl.load_workbook(path, read_only=True, keep_links=False)
+    try:
+        result = {}
+        for record in book["Согласование"].iter_rows(min_row=5, max_col=6, values_only=True):
+            if all(v is None for v in record):
+                continue
+            no, text, label, first, second, decision = record
+            # Allow plain square brackets when the workbook font lacks CJK glyphs.
+            if isinstance(text, str) and "【" not in text:
+                text = text.replace("[", "【").replace("]", "】")
+            if (str(no) in result or expected.get(no) != (text, label)
+                    or first != a[no] or second != b[no] or first == second):
+                raise ValueError(f"Повтор или изменение данных при согласовании, № {no}")
+            if decision not in ANSWERS:
+                raise ValueError(f"Нужно общее решение, № {no}")
+            result[str(no)] = decision
+        return result
+    finally:
+        book.close()
+
+
 def review(a, b, decisions=None):
     if a.keys() != b.keys():
         raise ValueError("Бланки содержат разные номера")
     disputes = sorted(n for n in a if a[n] != b[n])
-    result = dict(agreed=len(a) - len(disputes), total=len(a), disputes=disputes)
+    n, agreed = len(a), len(a) - len(disputes)
+    left, right = Counter(a.values()), Counter(b.values())
+    expected = sum(left[k] * right[k] for k in ANSWERS)
+    denominator = n * n - expected
+    kappa = (n * agreed - expected) / denominator if denominator else None
+    result = dict(agreed=agreed, total=n, disputes=disputes, kappa=kappa,
+                  opposite=sum("Неясно" not in (a[k], b[k]) for k in disputes),
+                  both_unclear=sum(a[k] == b[k] == "Неясно" for k in a))
     if disputes and decisions is None:
         return result, None
     if decisions is None:
@@ -99,7 +137,7 @@ def main():
     parser.add_argument("run4", type=Path)
     parser.add_argument("run9", type=Path)
     parser.add_argument("--forms", nargs=2, type=Path, metavar=("A", "B"))
-    parser.add_argument("--decisions", type=Path, help="Adjudication JSON keyed by disputed sentence numbers")
+    parser.add_argument("--decisions", type=Path, help="Completed consensus XLSX or JSON keyed by disputed sentence numbers")
     args = parser.parse_args()
     if args.decisions and not args.forms:
         parser.error("--decisions requires --forms")
@@ -118,8 +156,7 @@ def main():
         targets[name] = {no: v for (no, idx), v in selected.items()}
     if args.forms:
         a, b = [read_form(p, code, rows) for p, code in zip(args.forms, "AB")]
-        decisions = (json.loads(args.decisions.read_text(encoding="utf-8"), object_pairs_hook=unique_pairs)
-                     if args.decisions else None)
+        decisions = read_decisions(args.decisions, rows, a, b) if args.decisions else None
         output["review"], gold = review(a, b, decisions)
         if gold is not None:
             output["gold_yes"] = list(gold.values()).count("Да")

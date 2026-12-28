@@ -5,7 +5,7 @@ import unittest
 
 import openpyxl
 
-from compare import changes, read_form, review, score
+from compare import changes, read_decisions, read_form, review, score
 from pilot import decode, jobs, payload
 
 ROWS = [
@@ -69,6 +69,43 @@ class PilotTest(unittest.TestCase):
         for invalid in [{}, {"14": "?"}, {"14": "Да", "19": "Нет"}]:
             with self.assertRaises(ValueError):
                 review(a, b, invalid)
+
+    def test_agreement(self):
+        a = {1: "Нет", 2: "Да", 3: "Нет", 4: "Неясно"}
+        b = {1: "Да", 2: "Да", 3: "Неясно", 4: "Неясно"}
+        stats, _ = review(a, b)
+        self.assertAlmostEqual(stats["kappa"], 1 / 3)
+        self.assertEqual(stats["opposite"], 1)
+        self.assertEqual(stats["both_unclear"], 1)
+        self.assertIsNone(review({1: "Да"}, {1: "Да"})[0]["kappa"])
+
+    def test_consensus(self):
+        a, b = {14: "Нет", 19: "Да"}, {14: "Да", 19: "Да"}
+        with tempfile.TemporaryDirectory() as tmp:
+            file = Path(tmp) / "decisions.xlsx"
+            book = openpyxl.Workbook()
+            sheet = book.active
+            sheet.title = "Согласование"
+            sheet["A4"] = "№"
+            sheet.append([14, "Мир, [мир]!", "Доверие", "Нет", "Да", "Неясно"])
+            book.save(file)
+            data = read_decisions(file, ROWS, a, b)
+            self.assertEqual(review(a, b, data)[1], {14: "Неясно", 19: "Да"})
+            for col, value in [("A", 18), ("B", "【Мир】, мир!"), ("D", "Да"),
+                               ("F", None), ("F", "=1")]:
+                cell = sheet[col + "5"]
+                original, cell.value = cell.value, value
+                book.save(file)
+                with self.assertRaises(ValueError):
+                    read_decisions(file, ROWS, a, b)
+                cell.value = original
+            sheet.append([c.value for c in sheet[5]])
+            book.save(file)
+            with self.assertRaises(ValueError):
+                read_decisions(file, ROWS, a, b)
+            file = file.with_suffix(".json")
+            file.write_text('{"14": "Нет"}', encoding="utf-8")
+            self.assertEqual(read_decisions(file, ROWS, a, b), {"14": "Нет"})
 
     def test_keep_unclear(self):
         gold = {1: "Нет", 2: "Да", 3: "Неясно", 4: "Да"}
