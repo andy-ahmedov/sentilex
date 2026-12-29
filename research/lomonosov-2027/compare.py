@@ -51,6 +51,13 @@ def prompts(rows):
     return expected
 
 
+def normalize_markers(text):
+    # Allow plain square brackets when the workbook font lacks CJK glyphs.
+    if isinstance(text, str) and "【" not in text:
+        return text.replace("[", "【").replace("]", "】")
+    return text
+
+
 def read_form(path, code, rows):
     expected = prompts(rows)
     book = openpyxl.load_workbook(path, read_only=True, keep_links=False)
@@ -61,7 +68,7 @@ def read_form(path, code, rows):
         answers = {}
         for no, marked, label, value in sheet.iter_rows(
                 min_row=5, max_row=4 + len(rows), max_col=4, values_only=True):
-            if no in answers or expected.get(no) != (marked, label):
+            if no in answers or expected.get(no) != (normalize_markers(marked), label):
                 raise ValueError(f"Бланк {code}, повтор или изменение данных, № {no}")
             if value not in ANSWERS:
                 raise ValueError(f"Бланк {code}, пропуск или неверный ответ, № {no}")
@@ -80,14 +87,17 @@ def read_decisions(path, rows, a, b):
     book = openpyxl.load_workbook(path, read_only=True, keep_links=False)
     try:
         result = {}
-        for record in book["Согласование"].iter_rows(min_row=5, max_col=6, values_only=True):
+        if "Согласование" in book.sheetnames:
+            sheet = book["Согласование"]
+        elif book.sheetnames == ["Разметка"] and book.active["F4"].value == "Общий ответ":
+            sheet = book.active
+        else:
+            raise ValueError("Ожидался лист согласования с общим ответом в столбце F")
+        for record in sheet.iter_rows(min_row=5, max_col=6, values_only=True):
             if all(v is None for v in record):
                 continue
             no, text, label, first, second, decision = record
-            # Allow plain square brackets when the workbook font lacks CJK glyphs.
-            if isinstance(text, str) and "【" not in text:
-                text = text.replace("[", "【").replace("]", "】")
-            if (str(no) in result or expected.get(no) != (text, label)
+            if (str(no) in result or expected.get(no) != (normalize_markers(text), label)
                     or first != a[no] or second != b[no] or first == second):
                 raise ValueError(f"Повтор или изменение данных при согласовании, № {no}")
             if decision not in ANSWERS:

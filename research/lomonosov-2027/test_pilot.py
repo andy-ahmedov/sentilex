@@ -91,6 +91,13 @@ class PilotTest(unittest.TestCase):
             book.save(file)
             data = read_decisions(file, ROWS, a, b)
             self.assertEqual(review(a, b, data)[1], {14: "Неясно", 19: "Да"})
+            sheet.title = "Разметка"
+            book.save(file)
+            with self.assertRaises(ValueError):
+                read_decisions(file, ROWS, a, b)
+            sheet["F4"] = "Общий ответ"
+            book.save(file)
+            self.assertEqual(read_decisions(file, ROWS, a, b), data)
             for col, value in [("A", 18), ("B", "【Мир】, мир!"), ("D", "Да"),
                                ("F", None), ("F", "=1")]:
                 cell = sheet[col + "5"]

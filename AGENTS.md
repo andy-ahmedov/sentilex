@@ -148,3 +148,4 @@ Read [the study design](research/lomonosov-2027/PLAN.md). Keep private/ and NRC 
 
 For the isolated [Qwen pilot](research/lomonosov-2027/PILOT.md), use the research environment with openpyxl 3.1.5. Run `python -B -m unittest discover -s research/lomonosov-2027 -v`. Keep raw decisions and workbooks under private/. Score only after independent review.
 Use `compare.py --decisions` with the completed consensus XLSX or JSON and both original forms as shown in PILOT.md. Preserve pre-discussion agreement.
+For paired single-target trials see [PILOT.md](research/lomonosov-2027/PILOT.md). Use `followup.py run NAME` once per new directory and `followup.py pilot|dev NAME --forms A.xlsx B.xlsx` with the appropriate forms. Keep unseen dev responses private during annotation.
